@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sopsproof demo</title>
+<meta name="viewport" content="width=device-width">
+<meta name="description" content="Find secrets that were never encrypted, and people who can still read them, in a repository that uses SOPS. Five examples with real output.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%235a2566'/><path d='M4 8l3 3 5-6' fill='none' stroke='white' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b1020,#eceffa);--soft:light-dark(#4a5270,#a9b2d0);
+--zone:light-dark(#f7eef9,#241529);--line:light-dark(#dcc6e2,#43294b);--blue:#5a2566;--link:light-dark(#5a2566,#dba6e8);
+--bad:light-dark(#b8141f,#ff8f8f);--warn:light-dark(#865200,#f2bd62);--good:light-dark(#0b6b3a,#6fd8a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:19ch}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
+p{margin:0;max-width:68ch}a{color:var(--link)}
+pre,code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:14px}pre{margin:0;overflow-x:auto;line-height:1.6}code{overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:24px}
+.top{background:var(--blue);color:#fff}.top a{color:#fff}.top .in{gap:20px}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}nav b{font:600 20px "Space Grotesk",sans-serif;margin-right:auto}nav a{padding:10px 0}
+.top p{font-size:18px}
+.zone{background:var(--zone)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;text-align:left}
+:focus-visible{outline:3px solid light-dark(#0b1020,#fff);outline-offset:2px}
+#pick{display:flex;flex-wrap:wrap;gap:8px}#pick button{padding:8px 16px;border:1px solid var(--line);background:var(--bg);border-radius:4px}
+#pick button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden}
+.side{padding:24px;display:grid;gap:18px;align-content:start}.side+.side{border-left:1px solid var(--line)}
+#mode{display:flex;border-bottom:1px solid var(--line);gap:24px}#mode button{padding:8px 0;color:var(--soft);border-bottom:3px solid transparent}
+#mode button[aria-pressed=true]{color:var(--ink);border-color:var(--link);font-weight:600}
+#diff{min-height:180px}
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:16px}.runs p{color:var(--soft);font-size:15px}.big{font-size:clamp(24px,3vw,38px);margin-top:4px}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+#found{display:grid;gap:16px}#found:empty{display:none}#found div{border-top:1px solid var(--line);padding-top:14px}#found b{font-weight:600}
+#found pre{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}.cols p{color:var(--soft);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px 48px}.two>div{display:grid;gap:14px;align-content:start}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:16px}
+.note{color:var(--soft);font-size:15px}ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:75ch}
+summary{cursor:pointer;min-height:44px;padding:10px 0}
+@media(max-width:820px){.demo,.two{grid-template-columns:minmax(0,1fr)}.side+.side{border-left:0;border-top:1px solid var(--line)}.cols{grid-template-columns:1fr 1fr}.side{padding:18px 16px}#diff{min-height:0}}
+@media(max-width:520px){.cols{grid-template-columns:1fr}.runs{gap:12px}}
+#diff .add{color:var(--good)}#diff .del{color:var(--bad)}
+#src{min-height:180px}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<nav><b>sopsproof</b><a href="#use">Use it</a><a href="https://github.com/a-kash-singh/sopsproof">GitHub</a></nav>
+<h1>Who can still read your secrets?</h1>
+<p>sopsproof checks a repository that uses SOPS. It needs no key, decrypts nothing, and never prints a secret.</p>
+</div></header>
+
+<main>
+<section class="band zone" aria-label="Examples"><div class="in">
+<div id="pick" role="group" aria-label="Pick an example"></div>
+<div class="demo">
+<div class="side">
+<div id="mode" role="group" aria-label="Version"><button type="button" id="m0">Problem</button><button type="button" id="m1">Fixed</button></div>
+<p id="why"></p>
+<p class="note"><code id="file"></code></p>
+<pre id="src" tabindex="0" aria-label="The file"></pre>
+</div>
+<div class="side" aria-live="polite">
+<div><p class="note">sopsproof</p><div class="big" id="verdict"></div></div>
+<div id="found"></div>
+</div>
+</div>
+<noscript><p>The examples need JavaScript. The README on GitHub describes every check.</p></noscript>
+<p class="note">Recorded output of sopsproof on files that the real sops encrypted. The passwords and keys were made for this page. Long values are cut.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What it looks for</h2>
+<div class="cols">
+<div><h3>Never encrypted</h3><p>A file whose name, rule or neighbours say that it should be.</p></div>
+<div><h3>Old readers</h3><p>Keys that can still open a file after you removed them, and new ones that can not open it yet.</p></div>
+<div><h3>Broken files</h3><p>Values typed in by hand, damaged metadata and merge conflicts, which stop sops from decrypting.</p></div>
+<div><h3>Readable fields</h3><p>Values that look like secrets and are not covered by the settings.</p></div>
+<div><h3>Rules that do nothing</h3><p>Patterns that match no file, and settings that sops ignores without a word.</p></div>
+<div><h3>Private keys</h3><p>An age or PGP private key in the repository.</p></div>
+</div>
+</div></section>
+
+<section class="band zone"><div class="in two">
+<div><h2>Ask before you deploy</h2>
+<p>A server that can not read its secrets fails when it starts. <code>sopsproof who</code> tells you before that, from the public SSH key of the server.</p>
+<p>It also lists every key, and how many files each one can read.</p></div>
+<div><pre class="box" tabindex="0">sopsproof who ssh_host_ed25519_key.pub \
+  secrets/web1.yaml secrets/common.yaml</pre></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Checked against sops</h2>
+<p>We compared it with <code>sops updatekeys</code> on 1,397 files from public repositories. They agree on 1,396. The other one differs in a setting that has no effect.</p>
+</div></section>
+
+<section class="band zone" id="use"><div class="in">
+<h2>Use it</h2>
+<div class="two">
+<div><h3>On your machine</h3><p>Needs <a href="https://docs.astral.sh/uv/">uv</a>.</p>
+<pre class="box" tabindex="0">uvx --from git+https://github.com/a-kash-singh/sopsproof \
+  sopsproof check</pre></div>
+<div><h3>On every pull request</h3><p>Marks the lines in the pull request.</p>
+<pre class="box" tabindex="0">on: pull_request
+permissions:
+  contents: read
+jobs:
+  sopsproof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: a-kash-singh/sopsproof@main</pre></div>
+</div></div></section>
+
+<section class="band"><div class="in">
+<h2>What it cannot tell you</h2>
+<ul>
+<li>Whether someone changed a value that is not encrypted. Only sops can check that, with a key.</li>
+<li>Whether a removed person kept a copy. Change the secret as well.</li>
+<li>Some checks look at names, so they can miss a secret or flag a harmless value.</li>
+</ul>
+<p><a href="https://github.com/a-kash-singh/sopsproof">Source and documentation on GitHub</a>, MIT license.</p>
+</div></section>
+</main>
+<script src="results.js"></script>
+<script>{
+const $ = id => document.getElementById(id);
+const add = (parent, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; parent.append(e); return e; };
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+let pick = 0, mode = 0;
+const show = () => {
+  const ex = DEMO[pick], run = ex[MODES[mode]], count = level => run.findings.filter(f => f.level === level).length;
+  [...$('pick').children].forEach((b, i) => b.setAttribute('aria-pressed', i === pick));
+  [0, 1].forEach(m => $('m' + m).setAttribute('aria-pressed', m === mode));
+  $('why').textContent = mode ? ex.how : ex.why;
+  $('src').replaceChildren();
+  $('found').replaceChildren();
+  const errors = count('error'), warnings = count('warning');
+  $('verdict').textContent = errors ? plural(errors, 'error') : warnings ? plural(warnings, 'warning') : 'No warnings';
+  $('verdict').className = 'big ' + (errors ? 'bad' : warnings ? 'warn' : 'good');
+  left(run);
+  for (const f of run.findings) {
+    const box = add($('found'), 'div', ''), p = add(box, 'p', '');
+    add(p, 'b', { error: 'Error: ', warning: 'Warning: ', info: 'Info: ' }[f.level], { error: 'bad', warning: 'warn' }[f.level]);
+    add(p, 'code', f.code + ' ' + WHERE(f));
+    add(box, 'p', f.message);
+    if (f.fix) add(box, 'p', f.fix, 'note');
+  }
+};
+const MODES = ['before', 'after'], WHERE = f => f.file + (f.line ? ':' + f.line : '');
+const left = run => { $('file').textContent = run.file; $('src').textContent = run.text; };
+
+DEMO.forEach((ex, i) => { const b = add($('pick'), 'button', ex.title); b.type = 'button'; b.onclick = () => { pick = i; mode = 0; show(); }; });
+[0, 1].forEach(m => $('m' + m).onclick = () => { mode = m; show(); });
+show();
+}</script>
+</body>
+</html>

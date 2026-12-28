@@ -1,5 +1,7 @@
 # sopsproof
 
+[Try the examples](https://a-kash-singh.github.io/sopsproof/)
+
 Checks a repository that uses [SOPS](https://github.com/getsops/sops), without any key.
 
 SOPS tells you that something is wrong when you decrypt, and only if you have the key. It does not tell you that a file
@@ -53,7 +55,7 @@ As a pre-commit hook:
 ```yaml
 repos:
   - repo: https://github.com/a-kash-singh/sopsproof
-    rev: v1.0.0
+    rev: main
     hooks:
       - id: sopsproof
 ```
@@ -62,7 +64,7 @@ In GitHub Actions, where it marks the lines in the pull request:
 
 ```yaml
       - uses: actions/checkout@v7
-      - uses: a-kash-singh/sopsproof@v1
+      - uses: a-kash-singh/sopsproof@main
 ```
 
 ## What it finds
