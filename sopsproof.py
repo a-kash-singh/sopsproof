@@ -462,7 +462,7 @@ NAMED_SECRET = re.compile(r"(?:^|[/._-])(?:enc|encrypted|sops)\.(?:ya?ml|json|en
 NOT_A_SECRET = re.compile(r"(?:^|[/._-])(?:example|sample|template|tmpl|tpl|dist|schema|test|tests|testdata|fixtures?)(?:$|[/._-])|\.(?:md|nix|pub|py|go|sh|tf|j2|lock|toml|rs|ts|js)$"
                           r"|(?:^|/)(?:\.sops\.ya?ml|\.git\w+|kustomization\.ya?ml|README\w*|LICENSE)$|^\.github/", re.I)
 SECRET_KEY = re.compile(r"(?:^|[_.-])(?:password|passwd|passphrase|secret_?key|private_?key|api_?key|access_?token|auth_?token|client_?secret|bot_?token)$", re.I)
-PRIVATE_KEY = re.compile(r"AGE-SECRET-KEY-(?:PQ-)?1[0-9A-Z]{50,}|-----BEGIN PGP PRIVATE KEY BLOCK-----")
+PRIVATE_KEY = re.compile(r"AGE-SECRET-KEY-(?:PQ-)?1[0-9A-Z]{50,}|-----BEGIN PGP PRIVATE KEY BLOCK-----(?=\s|\\[nr])")
 APPLIED = "kubectl.kubernetes.io/last-applied-configuration"
 
 
