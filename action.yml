@@ -1,0 +1,19 @@
+name: sopsproof
+description: Find secrets that are not encrypted, removed keys that still work and mistakes in .sops.yaml, without any key
+branding:
+  icon: lock
+  color: green
+inputs:
+  path:
+    description: The directory to check
+    default: .
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        python3 -m venv "$RUNNER_TEMP/sopsproof-venv"
+        "$RUNNER_TEMP/sopsproof-venv/bin/pip" install -q "$GITHUB_ACTION_PATH"
+        "$RUNNER_TEMP/sopsproof-venv/bin/sopsproof" check -C "$CHECK_PATH" --format github
+      env:
+        CHECK_PATH: ${{ inputs.path }}

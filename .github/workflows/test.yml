@@ -1,0 +1,22 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sops: [v3.11.0, v3.13.3]
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get install -qy age
+          sudo curl -fsSLo /usr/local/bin/sops https://github.com/getsops/sops/releases/download/${{ matrix.sops }}/sops-${{ matrix.sops }}.linux.amd64
+          sudo chmod +x /usr/local/bin/sops
+      - run: python3 -m venv .venv && .venv/bin/pip install -q .
+      - run: .venv/bin/python test_sopsproof.py

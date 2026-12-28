@@ -1,0 +1,7 @@
+- id: sopsproof
+  name: sopsproof
+  description: Stop a commit with secrets that are not encrypted or sops files that can not be decrypted
+  entry: sopsproof check
+  language: python
+  types: [text]
+  require_serial: true
