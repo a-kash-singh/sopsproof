@@ -87,8 +87,8 @@ Accept a finding with a comment in `.sops.yaml`: `# sopsproof: allow clear-secre
 
 - The tests run the real sops next to it: for random documents and settings, it agrees on which values are encrypted, and
   for each type of file, on whether sops can decrypt it.
-- On 217 public repositories, `old-keys` and `no-rule` were compared with what `sops updatekeys` says. They agree for 1,396
-  of 1,397 files. The other one only differs in a threshold that has no effect.
+- In 217 public repositories, `old-keys` and `no-rule` were compared with what `sops updatekeys` says, for the 1,397 files
+  that have one `.sops.yaml` above them that sops accepts. They agree for 1,396. The other one only differs in a threshold that has no effect.
 
 ## Limits
 
