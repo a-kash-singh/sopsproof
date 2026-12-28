@@ -35,7 +35,7 @@ The exit code is 1 when there is an error.
 ## Use
 
 ```
-pipx install git+https://github.com/a-kash-singh/sopsproof
+pipx install sopsproof
 
 sopsproof check                    # the whole repository
 sopsproof check secrets/db.yaml    # only what concerns these files
@@ -55,7 +55,7 @@ As a pre-commit hook:
 ```yaml
 repos:
   - repo: https://github.com/a-kash-singh/sopsproof
-    rev: main
+    rev: v1.0.0
     hooks:
       - id: sopsproof
 ```
@@ -64,7 +64,7 @@ In GitHub Actions, where it marks the lines in the pull request:
 
 ```yaml
       - uses: actions/checkout@v7
-      - uses: a-kash-singh/sopsproof@main
+      - uses: a-kash-singh/sopsproof@v1
 ```
 
 ## What it finds

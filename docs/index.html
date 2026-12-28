@@ -102,8 +102,7 @@ summary{cursor:pointer;min-height:44px;padding:10px 0}
 <h2>Use it</h2>
 <div class="two">
 <div><h3>On your machine</h3><p>Needs <a href="https://docs.astral.sh/uv/">uv</a>.</p>
-<pre class="box" tabindex="0">uvx --from git+https://github.com/a-kash-singh/sopsproof \
-  sopsproof check</pre></div>
+<pre class="box" tabindex="0">uvx sopsproof check</pre></div>
 <div><h3>On every pull request</h3><p>Marks the lines in the pull request.</p>
 <pre class="box" tabindex="0">on: pull_request
 permissions:
@@ -113,7 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: a-kash-singh/sopsproof@main</pre></div>
+      - uses: a-kash-singh/sopsproof@v1</pre></div>
 </div></div></section>
 
 <section class="band"><div class="in">
